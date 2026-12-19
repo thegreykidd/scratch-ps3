@@ -1,0 +1,17 @@
+set(CATALOG_RECIPES
+    lua51:lua51.cmake
+    sol2:sol2.cmake
+    libdlgmod:libdlgmod.cmake
+    ryuJS:ryujs.cmake
+    plutovg:plutovg.cmake
+    lunasvg:lunasvg.cmake
+    miniz:miniz.cmake
+	SDL2:sdl2.cmake
+    SDL3:sdl3.cmake
+    nxdk:nxdk.cmake
+    mbedtls:mbedtls.cmake
+    cafeglsl:cafeglsl.cmake
+    nxaudio:nxaudio.cmake
+    sljit:sljit.cmake
+    metal-cpp:metal-cpp.cmake
+)

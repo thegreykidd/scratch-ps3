@@ -1,0 +1,150 @@
+# folders
+.cache/
+.vs/
+.vscode/
+out/
+build/
+release/
+build-*/
+romfs/
+scratch-everywhere/
+
+# CMake
+cmake/CPM.cmake
+cmake/*cache*/
+cmake/deps/*/
+
+# legacy makefiles
+make/Makefile_vita
+make/Makefile_switch
+make/Makefile_pc
+
+main.code-workspace
+
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+*.lst
+*.map
+
+# Executables
+*.exe
+*.out
+*.app
+*.3dsx
+*.nacp
+*.pfs0
+*.nro
+*.nso
+*.elf
+*.xex
+*.oelf
+*.smdh
+*.cia
+*.bat
+*.sb3
+*.t3x
+*.dol
+*.wbfs
+*.vpk
+*.ipk
+*.click
+*.nds
+*.pkg
+*.iso
+*.xbe
+*.dmg
+
+# Executables but gzip
+*.exe.gz
+*.out.gz
+*.app.gz
+*.3dsx.gz
+*.nacp.gz
+*.pfs0.gz
+*.nro.gz
+*.nso.gz
+*.elf.gz
+*.oelf.gz
+*.smdh.gz
+*.cia.gz
+*.bat.gz
+*.sb3.gz
+*.t3x.gz
+*.dol.gz
+*.wbfs.gz
+*.vpk.gz
+*.ipk.gz
+*.click.gz
+*.nds.gz
+*.pkg.gz
+*.iso.gz
+*.xbe.gz
+*.dmg.gz
+
+scratch-psp.zip
+scratch-wii.zip
+scratch-gamecube.zip
+scratch-wiiu.zip
+
+romfs/sample.ogg
+romfs/project.sb3_FILES/project.json
+Scratch-pc
+scratch-wiiu/
+scratch-wasm/
+scratch-ds/
+scratch-everywhere
+scratch-pc
+
+# Dumps
+*.dmp
+
+# Stored Files
+cloud-username.txt
+
+# macOS
+.DS_Store
+
+# Ubuntu Touch
+.clickable/
+
+# fockerdile
+!docker/Dockerfile.nds
+
+.clangd
+
+CMakeSettings.json
+
+# Debug files
+perf.data*
+
+# Replay Recordings
+*.rec.json
+*.recording.json
+
+# Exported console distributions are build outputs.
+dist-*/

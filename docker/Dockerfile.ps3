@@ -1,0 +1,28 @@
+FROM debian:trixie-slim AS main_builder
+
+ENV PS3DEV=/opt/ps3dev
+ENV PSL1GHT=/opt/ps3dev
+ENV PATH=/opt/ps3dev/bin:/opt/ps3dev/ppu/bin:${PATH}
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential ca-certificates cmake git make patch wget python3 xz-utils tar
+
+WORKDIR /tmp
+RUN git clone --depth 1 https://github.com/ps3dev/ps3dev.git ps3dev && \
+    cd ps3dev && ./build-all.sh && \
+    cd /tmp && git clone --depth 1 https://github.com/ps3dev/ps3libraries.git ps3libraries && \
+    cd ps3libraries && ./libraries.sh
+
+WORKDIR /app
+COPY . .
+
+RUN cmake -S . -B build-ps3 \
+        -DCMAKE_TOOLCHAIN_FILE=cmake/ps3-toolchain.cmake \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DSE_RENDERER=sdl2 \
+        -DSE_WINDOWING=sdl2 \
+        -DSE_AUDIO_ENGINE=sdl2 && \
+    cmake --build build-ps3 -j2
+
+FROM scratch AS exporter
+COPY --from=main_builder /app/build-ps3/scratch-ps3.zip /

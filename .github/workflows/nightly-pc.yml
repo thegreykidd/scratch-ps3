@@ -1,0 +1,349 @@
+name: PC Nightly Build
+
+on:
+  pull_request:
+    paths:
+      - CMakeLists.txt
+      - cmake/*
+      - cmake/recipes/**
+      - cmake/jit/**
+      - cmake/tls/**
+      - cmake/mbedtls/**
+      - cmake/modules/**
+      - cmake/cpack/**
+      - cmake/patches/mbedtls.patch
+      - cmake/patches/plutovg.patch
+      - cmake/patches/sljit.patch
+      - cmake/sljit/sljitConfigPre.h
+      - cmake/sljit/se_exec_arena.h
+      - include/**
+      - external-include/**
+      - source/*
+      - source/runtime/**
+      - source/menus/**
+      - source/net/**
+      - source/ui/**
+      - gfx/icon.png
+      - gfx/logo_se.png
+      - gfx/menu/**
+      - gfx/ingame/**
+      - gfx/translations/**
+      - gfx/js/**
+      - romfs/**
+      - .dockerignore
+      - cmake/platforms/pc.cmake
+      - source/platforms/pc/**
+      - cmake/renderers/d3d9.cmake
+      - source/renderers/d3d9/**
+      - cmake/renderers/gdi.cmake
+      - source/renderers/gdi/**
+      - cmake/renderers/headless.cmake
+      - source/renderers/headless/**
+      - cmake/renderers/opengl.cmake
+      - source/renderers/opengl/**
+      - cmake/renderers/opengl_core.cmake
+      - source/renderers/opengl_core/**
+      - cmake/renderers/metal.cmake
+      - source/renderers/metal/**
+      - cmake/renderers/sdl1.cmake
+      - source/renderers/sdl1/**
+      - cmake/renderers/sdl2.cmake
+      - source/renderers/sdl2/**
+      - cmake/renderers/sdl3.cmake
+      - source/renderers/sdl3/**
+      - cmake/windowing/glfw.cmake
+      - source/windowing/glfw/**
+      - cmake/windowing/headless.cmake
+      - source/windowing/headless/**
+      - cmake/windowing/sdl1.cmake
+      - source/windowing/sdl1/**
+      - cmake/windowing/sdl2.cmake
+      - source/windowing/sdl2/**
+      - cmake/windowing/sdl3.cmake
+      - source/windowing/sdl3/**
+      - cmake/windowing/win32.cmake
+      - source/windowing/win32/**
+      - cmake/windowing/cocoa.cmake
+      - source/windowing/cocoa/**
+      - cmake/audio/headless.cmake
+      - source/audio/headless/**
+      - cmake/audio/libpulse.cmake
+      - source/audio/libpulse/**
+      - cmake/audio/sdl1.cmake
+      - source/audio/sdl1/**
+      - cmake/audio/sdl2.cmake
+      - source/audio/sdl2/**
+      - cmake/audio/sdl3.cmake
+      - source/audio/sdl3/**
+      - cmake/audio/winmm.cmake
+      - source/audio/winmm/**
+      - cmake/audio/coreaudio.cmake
+      - source/audio/coreaudio/**
+      - gfx/linux/**
+      - gfx/windows/**
+      - gfx/macOS/**
+      - source/windowing/*
+      - scripts/macos/**
+      - cmake/patches/sdl2-macos-gpu.patch
+      - docker/macos-build.sh
+      - docker/windows-llvm.sh
+      - docker/Dockerfile.linux
+      - docker/Dockerfile.windows
+      - docker/Dockerfile.macos
+      - .github/workflows/nightly-pc.yml
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}-pc', github.event.pull_request.number) || format('run-{0}-pc', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  linux:
+    if: ${{ !startsWith(github.head_ref, 'weblate-') }}
+    name: Linux x86_64 ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Headless Library
+            artifact: Scratch Everywhere! Linux Headless Library Nightly
+            build-args: |
+              RENDERER=headless
+              WINDOWING=headless
+              AUDIO_ENGINE=headless
+              LIBRARY_MODE=TRUE
+          - name: All
+            artifact: Scratch Everywhere! Linux Nightly
+            build-args: |
+              RENDERER=all
+              WINDOWING=all
+              AUDIO_ENGINE=all
+          - name: SDL2
+            artifact: Scratch Everywhere! Linux SDL2 Nightly
+            build-args: |
+              RENDERER=sdl2
+              WINDOWING=sdl2
+              AUDIO_ENGINE=sdl2
+          - name: SDL3
+            artifact: Scratch Everywhere! Linux SDL3 Nightly
+            build-args: |
+              RENDERER=sdl3
+              WINDOWING=sdl3
+              AUDIO_ENGINE=sdl3
+          - name: SDL1
+            artifact: Scratch Everywhere! Linux SDL1 Nightly
+            build-args: |
+              RENDERER=sdl1
+              WINDOWING=sdl1
+              AUDIO_ENGINE=sdl1
+          - name: Headless
+            artifact: Scratch Everywhere! Linux Headless Nightly
+            build-args: |
+              RENDERER=headless
+              WINDOWING=headless
+              AUDIO_ENGINE=headless
+          - name: OpenGL
+            artifact: Scratch Everywhere! Linux OpenGL Nightly
+            build-args: |
+              RENDERER=opengl
+              WINDOWING=glfw
+              AUDIO_ENGINE=libpulse
+          - name: OpenGL Core
+            artifact: Scratch Everywhere! Linux OpenGL Core Nightly
+            build-args: |
+              RENDERER=opengl_core
+              WINDOWING=glfw
+              AUDIO_ENGINE=libpulse
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and Export
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.linux
+          target: exporter
+          outputs: type=local,dest=.
+          secrets: |
+            discord_app_id=${{ secrets.DISCORD_APP_ID }}
+          build-args: ${{ matrix.build-args }}
+
+      - name: Upload Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: scratch-pc
+  windows:
+    if: ${{ !startsWith(github.head_ref, 'weblate-') }}
+    name: Windows x86_64 ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: All
+            artifact: Scratch Everywhere! Windows Nightly
+            build-args: |
+              RENDERER=all
+              WINDOWING=all
+              AUDIO_ENGINE=all
+          - name: OpenGL Core
+            artifact: Scratch Everywhere! Windows OpenGL Core Nightly
+            build-args: |
+              RENDERER=opengl_core
+              WINDOWING=win32
+              AUDIO_ENGINE=winmm
+          - name: Direct3D 9
+            artifact: Scratch Everywhere! Windows OpenGL Direct3D 9
+            build-args: |
+              RENDERER=d3d9
+              WINDOWING=win32
+              AUDIO_ENGINE=winmm
+          - name: GDI
+            artifact: Scratch Everywhere! Windows GDI Nightly
+            build-args: |
+              RENDERER=gdi
+              WINDOWING=win32
+              AUDIO_ENGINE=winmm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and Export
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.windows
+          target: exporter
+          outputs: type=local,dest=.
+          secrets: |
+            discord_app_id=${{ secrets.DISCORD_APP_ID }}
+          build-args: ${{ matrix.build-args }}
+
+      - name: Upload Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            scratch-pc.exe
+            scratch-pc-installer.exe
+  macos-intel:
+    if: ${{ !startsWith(github.head_ref, 'weblate-') }}
+    name: macOS x86_64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and Export
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.macos
+          target: exporter
+          outputs: type=local,dest=.
+          secrets: |
+            discord_app_id=${{ secrets.DISCORD_APP_ID }}
+
+      - name: Upload Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Scratch Everywhere! macOS x86_64 Nightly
+          path: scratch-pc
+  macos-arm:
+    if: ${{ !startsWith(github.head_ref, 'weblate-') }}
+    name: macOS ARM64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and Export
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.macos
+          target: exporter
+          outputs: type=local,dest=.
+          secrets: |
+            discord_app_id=${{ secrets.DISCORD_APP_ID }}
+          build-args: ARCH=arm64
+
+      - name: Upload Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Scratch Everywhere! macOS ARM64 Nightly
+          path: scratch-pc
+  macos-universal:
+    name: macOS Universal
+    if: github.event_name != 'pull_request' && !startsWith(github.head_ref, 'weblate-')
+    runs-on: ubuntu-latest
+    needs: [macos-arm, macos-intel]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Download Intel Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: Scratch Everywhere! macOS x86_64 Nightly
+          path: intel-build
+      - name: Download ARM Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: Scratch Everywhere! macOS ARM64 Nightly
+          path: arm-build
+      - name: Download and Prepare lipo
+        run: |
+          curl -L -o lipo https://github.com/konoui/lipo/releases/download/v0.11.0/lipo_linux_amd64
+          chmod +x lipo
+      - name: Create Universal Binary
+        run: ./lipo -output scratch-pc -create arm-build/scratch-pc intel-build/scratch-pc
+      - name: Download and Prepare rcodesign
+        run: |
+          RCODESIGN_VERSION=0.29.0
+          RC_DIR="apple-codesign-${RCODESIGN_VERSION}-x86_64-unknown-linux-musl"
+          curl -fsSL -o rcodesign.tar.gz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F${RCODESIGN_VERSION}/${RC_DIR}.tar.gz"
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  rcodesign.tar.gz" | sha256sum -c -
+          tar -xzf rcodesign.tar.gz
+          echo "$PWD/${RC_DIR}" >> "$GITHUB_PATH"
+      - name: Sign Universal Binary
+        run: rcodesign sign scratch-pc
+      - name: Create Universal App Bundle and .dmg
+        run: |
+          sudo apt-get update && sudo apt-get install -y hfsprogs cmake zlib1g-dev libbz2-dev
+          sudo scripts/macos/install-dmg-tools.sh
+          VERSION="$(sed -n 's/^project(ScratchEverywhere VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
+          scripts/macos/package.sh --binary scratch-pc --out macos-package --version "$VERSION"
+      - name: Zip App Bundle
+        run: cd macos-package && zip -ry "Scratch Everywhere.app.zip" "Scratch Everywhere.app"
+      - name: Upload Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Scratch Everywhere! macOS Universal Nightly
+          path: macos-package/Scratch Everywhere.app.zip
+      - name: Upload Installer
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Scratch Everywhere! macOS Installer Nightly
+          path: macos-package/*.dmg

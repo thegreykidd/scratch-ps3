@@ -1,0 +1,41 @@
+name: PS3 Nightly Build
+
+on:
+  pull_request:
+    paths:
+      - CMakeLists.txt
+      - cmake/platforms/ps3.cmake
+      - cmake/ps3-toolchain.cmake
+      - cmake/recipes/**
+      - source/platforms/ps3/**
+      - source/renderers/sdl2/**
+      - source/windowing/sdl2/**
+      - source/audio/sdl2/**
+      - docker/Dockerfile.ps3
+      - .github/workflows/nightly-ps3.yml
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}-ps3', github.event.pull_request.number) || format('run-{0}-ps3', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  nightly:
+    if: ${{ !startsWith(github.head_ref, 'weblate-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v4
+      - run: mkdir romfs
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.ps3
+          target: exporter
+          outputs: type=local,dest=.
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Scratch Everywhere! PS3 Nightly
+          path: scratch-ps3.zip

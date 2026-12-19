@@ -1,0 +1,82 @@
+name: Wii U Nightly Build
+
+on:
+  pull_request:
+    paths:
+      - CMakeLists.txt
+      - cmake/*
+      - cmake/recipes/**
+      - cmake/jit/**
+      - cmake/tls/**
+      - cmake/mbedtls/**
+      - cmake/modules/**
+      - cmake/cpack/**
+      - cmake/patches/mbedtls.patch
+      - cmake/patches/plutovg.patch
+      - cmake/patches/sljit.patch
+      - cmake/sljit/sljitConfigPre.h
+      - cmake/sljit/se_exec_arena.h
+      - include/**
+      - external-include/**
+      - source/*
+      - source/runtime/**
+      - source/menus/**
+      - source/net/**
+      - source/ui/**
+      - gfx/icon.png
+      - gfx/logo_se.png
+      - gfx/menu/**
+      - gfx/ingame/**
+      - gfx/translations/**
+      - gfx/js/**
+      - romfs/**
+      - .dockerignore
+      - cmake/platforms/wiiu.cmake
+      - source/platforms/wiiu/**
+      - cmake/renderers/sdl2.cmake
+      - source/renderers/sdl2/**
+      - cmake/renderers/gx2.cmake
+      - source/renderers/gx2/**
+      - cmake/windowing/sdl2.cmake
+      - source/windowing/sdl2/**
+      - cmake/windowing/wiiu.cmake
+      - source/windowing/wiiu/**
+      - cmake/audio/sdl2.cmake
+      - source/audio/sdl2/**
+      - cmake/audio/wiiu.cmake
+      - source/audio/wiiu/**
+      - gfx/wiiu/**
+      - cmake/sljit/se_exec_wiiu.c
+      - docker/Dockerfile.wiiu
+      - .github/workflows/nightly-wiiu.yml
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}-wiiu', github.event.pull_request.number) || format('run-{0}-wiiu', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  nightly:
+    if: ${{ !startsWith(github.head_ref, 'weblate-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Create `romfs` directory
+        run: mkdir romfs
+      - name: Build and Export
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: docker/Dockerfile.wiiu
+          target: exporter
+          outputs: type=local,dest=.
+      - name: Upload Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Scratch Everywhere! Wii U Nightly
+          path: scratch-wiiu.zip
