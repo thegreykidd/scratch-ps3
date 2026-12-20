@@ -1,20 +1,8 @@
-FROM debian:trixie-slim AS main_builder
+FROM hldtux/ps3dev-sdl2:latest AS main_builder
 
-ENV PS3DEV=/opt/ps3dev
-ENV PSL1GHT=/opt/ps3dev
-ENV PSL1GHT_REF=da2d4a7f937d57664ef7d1200222a537eb1f5612
-ENV PATH=/opt/ps3dev/bin:/opt/ps3dev/ppu/bin:${PATH}
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    autoconf automake bison build-essential bzip2 ca-certificates cmake curl \
-    flex gawk git libgmp-dev libmpc-dev libmpfr-dev libncurses-dev libreadline-dev \
-    libelf-dev libssl-dev libtool libtool-bin make patch pkg-config python3 texinfo wget xz-utils tar unzip zlib1g-dev
-
-WORKDIR /tmp
-RUN git clone --depth 1 https://github.com/ps3dev/ps3dev.git ps3dev && \
-    cd ps3dev && ./build-all.sh && \
-    cd /tmp && git clone --depth 1 https://github.com/ps3dev/ps3libraries.git ps3libraries && \
-    cd ps3libraries && ./libraries.sh
+ENV PS3DEV=/usr/local/ps3dev
+ENV PSL1GHT=/usr/local/ps3dev
+ENV PATH=/usr/local/ps3dev/bin:/usr/local/ps3dev/ppu/bin:${PATH}
 
 WORKDIR /app
 COPY . .
