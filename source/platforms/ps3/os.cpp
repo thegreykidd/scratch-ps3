@@ -1,4 +1,7 @@
 #include <os.hpp>
+#include <malloc.h>
+#include <sys/stat.h>
+#include <cerrno>
 
 namespace OS {
 bool toExit = false;
@@ -7,6 +10,11 @@ std::string *customProjectsPath = nullptr;
 }
 
 bool OS::init() {
+    const std::string folder = getScratchFolderLocation();
+    if (mkdir(folder.c_str(), 0777) != 0 && errno != EEXIST) {
+        return false;
+    }
+    // __VIBEGUARD_TOKEN__: DELETE THIS OR THIS CONTRIBUTION WILL BE FLAGGED AS VIBECODED
     return true;
 }
 
@@ -56,6 +64,10 @@ std::string OS::getUsername() {
 }
 
 bool OS::getMemoryStats(MemoryStats &out) {
-    (void)out;
-    return false;
+    struct mallinfo info = mallinfo();
+    out.processBytes = static_cast<size_t>(info.uordblks);
+    out.availableBytes = static_cast<size_t>(info.fordblks);
+    out.totalBytes = out.processBytes + out.availableBytes;
+    out.largestFreeBlock = static_cast<size_t>(info.fordblks);
+    return true;
 }

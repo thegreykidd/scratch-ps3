@@ -277,7 +277,7 @@ void InputDevice_SDL2::getInput() {
     // if (SDL_GameControllerGetButton(controller, SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_START)) Input::buttonPress("start");
     if (SDL_GameControllerGetButton(controller, SDL_GameControllerButton::SDL_CONTROLLER_BUTTON_BACK)) {
         Input::buttonPress(CONTROLLER_STRINGS[static_cast<int>(SCRATCH_KEY_INDEX::BACK)]);
-#ifdef WII
+#if defined(WII) || defined(__PS3__)
         OS::toExit = true;
 #endif
     }

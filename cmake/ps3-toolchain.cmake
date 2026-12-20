@@ -23,6 +23,9 @@ set(CMAKE_C_FLAGS_INIT "-I${PS3DEV}/ppu/include -I${PS3DEV}/portlibs/ppu/include
 set(CMAKE_CXX_FLAGS_INIT "-I${PS3DEV}/ppu/include -I${PS3DEV}/portlibs/ppu/include -I${PS3DEV}/portlibs/ppu/include/SDL -I${PS3DEV}/portlibs/ppu/include/SDL2 -D_GLIBCXX_USE_C99=1")
 set(CMAKE_EXE_LINKER_FLAGS_INIT "-L${PS3DEV}/ppu/lib -L${PS3DEV}/portlibs/ppu/lib")
 
+set(CMAKE_C_FLAGS_INIT "${CMAKE_C_FLAGS_INIT} -mcpu=cell")
+set(CMAKE_CXX_FLAGS_INIT "${CMAKE_CXX_FLAGS_INIT} -mcpu=cell")
+
 set(CMAKE_FIND_ROOT_PATH
     "${PS3DEV}"
     "${PS3DEV}/ppu"
