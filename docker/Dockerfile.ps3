@@ -2,6 +2,7 @@ FROM debian:trixie-slim AS main_builder
 
 ENV PS3DEV=/opt/ps3dev
 ENV PSL1GHT=/opt/ps3dev
+ENV PSL1GHT_REF=da2d4a7f937d57664ef7d1200222a537eb1f5612
 ENV PATH=/opt/ps3dev/bin:/opt/ps3dev/ppu/bin:${PATH}
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
