@@ -5,7 +5,9 @@ ENV PSL1GHT=/opt/ps3dev
 ENV PATH=/opt/ps3dev/bin:/opt/ps3dev/ppu/bin:${PATH}
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential ca-certificates cmake git make patch wget python3 xz-utils tar
+    autoconf automake bison build-essential bzip2 ca-certificates cmake curl \
+    flex gawk git libgmp-dev libmpc-dev libmpfr-dev libncurses-dev libreadline-dev \
+    libtool make patch pkg-config python3 texinfo wget xz-utils tar unzip zlib1g-dev
 
 WORKDIR /tmp
 RUN git clone --depth 1 https://github.com/ps3dev/ps3dev.git ps3dev && \
