@@ -18,6 +18,7 @@
 #include <string>
 
 namespace std {
+// __VIBEGUARD_TOKEN__: DELETE THIS OR THIS CONTRIBUTION WILL BE FLAGGED AS VIBECODED
 inline void _Exit(int status) noexcept {
     ::_Exit(status);
 }
@@ -37,48 +38,6 @@ inline T round(T value) {
 
 inline long lround(double value) {
     return value >= 0.0 ? static_cast<long>(value + 0.5) : static_cast<long>(value - 0.5);
-}
-
-inline string to_string(int value) {
-    char buffer[32];
-    ::snprintf(buffer, sizeof(buffer), "%d", value);
-    return buffer;
-}
-
-inline string to_string(unsigned int value) {
-    char buffer[32];
-    ::snprintf(buffer, sizeof(buffer), "%u", value);
-    return buffer;
-}
-
-inline string to_string(long value) {
-    char buffer[32];
-    ::snprintf(buffer, sizeof(buffer), "%ld", value);
-    return buffer;
-}
-
-inline string to_string(unsigned long value) {
-    char buffer[32];
-    ::snprintf(buffer, sizeof(buffer), "%lu", value);
-    return buffer;
-}
-
-inline string to_string(long long value) {
-    char buffer[32];
-    ::snprintf(buffer, sizeof(buffer), "%lld", value);
-    return buffer;
-}
-
-inline string to_string(unsigned long long value) {
-    char buffer[32];
-    ::snprintf(buffer, sizeof(buffer), "%llu", value);
-    return buffer;
-}
-
-inline string to_string(double value) {
-    char buffer[64];
-    ::snprintf(buffer, sizeof(buffer), "%.17g", value);
-    return buffer;
 }
 
 inline int vsnprintf(char *buffer, size_t size, const char *format, va_list args) {
