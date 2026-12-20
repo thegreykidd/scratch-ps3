@@ -40,6 +40,10 @@ inline long lround(double value) {
     return value >= 0.0 ? static_cast<long>(value + 0.5) : static_cast<long>(value - 0.5);
 }
 
+inline double nearbyint(double value) {
+    return ::nearbyint(value);
+}
+
 inline string to_string(double value) {
     char buffer[64];
     ::snprintf(buffer, sizeof(buffer), "%.17g", value);
