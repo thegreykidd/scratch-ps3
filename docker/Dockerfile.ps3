@@ -8,7 +8,7 @@ ENV PATH=/opt/ps3dev/bin:/opt/ps3dev/ppu/bin:${PATH}
 RUN apt-get update && apt-get install -y --no-install-recommends \
     autoconf automake bison build-essential bzip2 ca-certificates cmake curl \
     flex gawk git libgmp-dev libmpc-dev libmpfr-dev libncurses-dev libreadline-dev \
-    libelf-dev libssl-dev libtool make patch pkg-config python3 texinfo wget xz-utils tar unzip zlib1g-dev
+    libelf-dev libssl-dev libtool libtool-bin make patch pkg-config python3 texinfo wget xz-utils tar unzip zlib1g-dev
 
 WORKDIR /tmp
 RUN git clone --depth 1 https://github.com/ps3dev/ps3dev.git ps3dev && \
