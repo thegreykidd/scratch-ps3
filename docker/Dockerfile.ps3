@@ -26,3 +26,4 @@ RUN cmake -S . -B build-ps3 \
 
 FROM scratch AS exporter
 COPY --from=main_builder /app/build-ps3/scratch-ps3.zip /
+COPY --from=main_builder /app/build-ps3/scratch-ps3.pkg /

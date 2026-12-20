@@ -1,6 +1,11 @@
 name: PS3 Nightly Build
 
 on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
   pull_request:
     paths:
       - CMakeLists.txt
@@ -24,6 +29,8 @@ jobs:
   nightly:
     if: ${{ !startsWith(github.head_ref, 'weblate-') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v4
@@ -38,4 +45,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Scratch Everywhere! PS3 Nightly
-          path: scratch-ps3.zip
+          path: |
+            scratch-ps3.zip
+            scratch-ps3.pkg
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Scratch Everywhere! PS3 ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          files: |
+            scratch-ps3.pkg
+            scratch-ps3.zip

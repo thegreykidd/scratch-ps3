@@ -65,6 +65,11 @@ macro(package_platform)
         ${CONVERT_ELF_COMMAND}
         ${COPY_ASSETS_COMMAND}
         COMMAND ${CMAKE_COMMAND} -E tar "cfv" "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}.zip" --format=zip -- "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}-bundle"
+        COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/scripts/package_ps3.sh"
+            "${CMAKE_CURRENT_BINARY_DIR}/scratch-everywhere"
+            "${CMAKE_CURRENT_SOURCE_DIR}/romfs"
+            "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}.zip"
+            "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}.pkg"
         COMMENT "Packaging..."
     )
     # __VIBEGUARD_TOKEN__: DELETE THIS OR THIS CONTRIBUTION WILL BE FLAGGED AS VIBECODED
