@@ -40,6 +40,12 @@ inline long lround(double value) {
     return value >= 0.0 ? static_cast<long>(value + 0.5) : static_cast<long>(value - 0.5);
 }
 
+inline string to_string(double value) {
+    char buffer[64];
+    ::snprintf(buffer, sizeof(buffer), "%.17g", value);
+    return buffer;
+}
+
 inline int vsnprintf(char *buffer, size_t size, const char *format, va_list args) {
     return ::vsnprintf(buffer, size, format, args);
 }
