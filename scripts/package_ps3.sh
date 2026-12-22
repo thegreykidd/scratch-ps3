@@ -65,14 +65,7 @@ cat > "${WORK}/sfo.xml" <<EOF
 </sfo>
 EOF
 
-if command -v sfo >/dev/null 2>&1; then
-    sfo --title "Scratch Everywhere!" --appid "${TITLE_ID}" -f "${WORK}/sfo.xml" "${GAME}/PARAM.SFO"
-elif [[ -f "${PS3DEV}/bin/sfo.py" ]]; then
-    python3 "${PS3DEV}/bin/sfo.py" -f "${WORK}/sfo.xml" "${GAME}/PARAM.SFO"
-else
-    echo "SFO tool not found" >&2
-    exit 1
-fi
+python3 "$(dirname "$0")/write_ps3_sfo.py" "${WORK}/sfo.xml" "${GAME}/PARAM.SFO" "${TITLE_ID}"
 
 if [[ -f "${PS3DEV}/bin/ICON0.PNG" ]]; then
     cp "${PS3DEV}/bin/ICON0.PNG" "${GAME}/ICON0.PNG"
