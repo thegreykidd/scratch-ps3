@@ -80,7 +80,14 @@ elif [[ -f "${ROMFS}/../gfx/icon.png" ]]; then
     cp "${ROMFS}/../gfx/icon.png" "${GAME}/ICON0.PNG"
 fi
 
-pkg --contentid "${CONTENT_ID}" "${GAME}" "${OUT_PKG}"
+if command -v pkg >/dev/null 2>&1; then
+    pkg --contentid "${CONTENT_ID}" "${GAME}" "${OUT_PKG}"
+elif [[ -f "${PS3DEV}/bin/pkg.py" ]]; then
+    python3 "${PS3DEV}/bin/pkg.py" --contentid="${CONTENT_ID}" "${GAME}" "${OUT_PKG}"
+else
+    echo "PS3 PKG tool not found" >&2
+    exit 1
+fi
 
 mkdir -p "${BUNDLE}"
 cp "${GAME}/USRDIR/EBOOT.BIN" "${BUNDLE}/EBOOT.BIN"
