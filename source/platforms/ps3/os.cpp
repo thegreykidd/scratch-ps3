@@ -39,7 +39,7 @@ std::string OS::getConfigFolderLocation() {
 std::string OS::getScratchFolderLocation() {
     const std::string custom = getCustomScratchFolderLocation();
     if (!custom.empty()) return custom;
-    return "/dev_hdd0/scratch-ps3/";
+    return "/dev_hdd0/game/SEPS30001/";
 }
 
 std::string OS::getRomFSLocation() {

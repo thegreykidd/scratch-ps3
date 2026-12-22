@@ -19,7 +19,8 @@ a CFW or HEN system.
    The normal Package Manager location is `/dev_hdd0/packages/`.
 2. Open **Game > Install Packages** and install `scratch-ps3.pkg`.
 3. Place `.sb3` or `.sb2` Scratch projects in
-   `/dev_hdd0/scratch-ps3/`.
+   `/dev_hdd0/game/SEPS30001/`. This folder is also where runtime cache
+   and settings are stored.
 4. Launch **Scratch Everywhere!** from the XMB.
 
 The package does not include Scratch projects.
