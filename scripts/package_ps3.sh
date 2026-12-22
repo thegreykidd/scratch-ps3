@@ -75,6 +75,13 @@ fi
 
 if command -v pkg >/dev/null 2>&1; then
     pkg --contentid "${CONTENT_ID}" "${GAME}" "${OUT_PKG}"
+elif [[ -d "${PS3DEV}/src/PSL1GHT/tools/sfo_pkg" ]]; then
+    gcc "${PS3DEV}/src/PSL1GHT/tools/sfo_pkg/pkg.c" "${PS3DEV}/src/PSL1GHT/tools/sfo_pkg/sha1.c" -o "${WORK}/pkg"
+    "${WORK}/pkg" --contentid "${CONTENT_ID}" "${GAME}" "${OUT_PKG}"
+elif command -v git >/dev/null 2>&1 && command -v gcc >/dev/null 2>&1; then
+    git clone --depth 1 https://github.com/ps3dev/PSL1GHT.git "${WORK}/PSL1GHT"
+    gcc "${WORK}/PSL1GHT/tools/sfo_pkg/pkg.c" "${WORK}/PSL1GHT/tools/sfo_pkg/sha1.c" -o "${WORK}/pkg"
+    "${WORK}/pkg" --contentid "${CONTENT_ID}" "${GAME}" "${OUT_PKG}"
 elif [[ -f "${PS3DEV}/bin/pkg.py" ]]; then
     python3 "${PS3DEV}/bin/pkg.py" --contentid="${CONTENT_ID}" "${GAME}" "${OUT_PKG}"
 else
