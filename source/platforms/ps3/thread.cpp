@@ -1,12 +1,12 @@
-#include <pthread.h>
+#include <sys/mutex.h>
+#include <sys/systime.h>
+#include <sys/thread.h>
 #include <thread.hpp>
-#include <unistd.h>
 
-#include <cstdlib>
-#include <ctime>
+#include <cstring>
 
 struct SE_Thread::Impl {
-    pthread_t thread;
+    sys_ppu_thread_t thread = 0;
     bool active = false;
 };
 
@@ -15,30 +15,34 @@ struct PS3ThreadData {
     void *args;
 };
 
-static void *ps3ThreadWrapper(void *data) {
+static void ps3ThreadWrapper(void *data) {
     PS3ThreadData *ctx = static_cast<PS3ThreadData *>(data);
     ctx->entryPoint(ctx->args);
     delete ctx;
-    return nullptr;
+    sysThreadExit(0);
 }
 
 // __VIBEGUARD_TOKEN__: DELETE THIS OR THIS CONTRIBUTION WILL BE FLAGGED AS VIBECODED
 
 SE_Thread::SE_Thread() : impl(nullptr) {}
 
-bool SE_Thread::create(void (*entryPoint)(void *), void *args, size_t stackSize, int, int, const std::string &) {
+bool SE_Thread::create(void (*entryPoint)(void *), void *args, size_t stackSize, int, int, const std::string &name) {
     if (impl != nullptr) return false;
 
     PS3ThreadData *data = new PS3ThreadData{entryPoint, args};
-    pthread_attr_t attributes;
-    pthread_attr_init(&attributes);
-    size_t defaultSize = 0;
-    pthread_attr_getstacksize(&attributes, &defaultSize);
-    if (stackSize > defaultSize) pthread_attr_setstacksize(&attributes, stackSize);
+    char threadName[8];
+    memset(threadName, 0, sizeof(threadName));
+    if (!name.empty()) strncpy(threadName, name.c_str(), sizeof(threadName) - 1);
 
     Impl *next = new Impl;
-    int result = pthread_create(&next->thread, &attributes, ps3ThreadWrapper, data);
-    pthread_attr_destroy(&attributes);
+    s32 result = sysThreadCreate(
+        &next->thread,
+        ps3ThreadWrapper,
+        data,
+        1000,
+        stackSize > 0 ? stackSize : 64 * 1024,
+        THREAD_JOINABLE,
+        threadName);
     if (result != 0) {
         delete next;
         delete data;
@@ -57,7 +61,8 @@ SE_Thread::~SE_Thread() {
 void SE_Thread::join() {
     if (impl != nullptr) {
         if (impl->active) {
-            pthread_join(impl->thread, nullptr);
+            u64 result = 0;
+            sysThreadJoin(impl->thread, &result);
             impl->active = false;
         }
         delete impl;
@@ -67,21 +72,23 @@ void SE_Thread::join() {
 
 void SE_Thread::detach() {
     if (impl != nullptr && impl->active) {
-        pthread_detach(impl->thread);
+        sysThreadDetach(impl->thread);
         impl->active = false;
     }
 }
 
 void SE_Thread::sleep(uint16_t milliseconds) {
-    usleep(milliseconds * 1000u);
+    sysUsleep(static_cast<u32>(milliseconds) * 1000u);
 }
 
 unsigned int SE_Thread::getCurrentThreadId() {
-    return 0;
+    sys_ppu_thread_t thread = 0;
+    sysThreadGetId(&thread);
+    return static_cast<unsigned int>(thread);
 }
 
 struct SE_Mutex::Impl {
-    pthread_mutex_t mutex;
+    sys_mutex_t mutex = 0;
     bool initialized = false;
 };
 
@@ -91,7 +98,7 @@ SE_Mutex::SE_Mutex() : impl(nullptr) {
 
 SE_Mutex::~SE_Mutex() {
     if (impl != nullptr) {
-        if (impl->initialized) pthread_mutex_destroy(&impl->mutex);
+        if (impl->initialized) sysMutexDestroy(impl->mutex);
         delete impl;
         impl = nullptr;
     }
@@ -99,19 +106,21 @@ SE_Mutex::~SE_Mutex() {
 
 void SE_Mutex::init() {
     if (impl == nullptr) impl = new Impl;
-    if (!impl->initialized) {
-        if (pthread_mutex_init(&impl->mutex, nullptr) == 0) impl->initialized = true;
-    }
+    if (impl->initialized) return;
+
+    sys_mutex_attr_t attr;
+    sysMutexAttrInitialize(attr);
+    impl->initialized = sysMutexCreate(&impl->mutex, &attr) == 0;
 }
 
 void SE_Mutex::lock() {
-    if (impl != nullptr && impl->initialized) pthread_mutex_lock(&impl->mutex);
+    if (impl != nullptr && impl->initialized) sysMutexLock(impl->mutex, 0);
 }
 
 void SE_Mutex::unlock() {
-    if (impl != nullptr && impl->initialized) pthread_mutex_unlock(&impl->mutex);
+    if (impl != nullptr && impl->initialized) sysMutexUnlock(impl->mutex);
 }
 
 bool SE_Mutex::tryLock() {
-    return impl != nullptr && impl->initialized && pthread_mutex_trylock(&impl->mutex) == 0;
+    return impl != nullptr && impl->initialized && sysMutexTryLock(impl->mutex) == 0;
 }
