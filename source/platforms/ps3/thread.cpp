@@ -73,11 +73,7 @@ void SE_Thread::detach() {
 }
 
 void SE_Thread::sleep(uint16_t milliseconds) {
-    struct timespec requested = {
-        static_cast<time_t>(milliseconds / 1000),
-        static_cast<long>((milliseconds % 1000) * 1000000L),
-    };
-    nanosleep(&requested, nullptr);
+    usleep(milliseconds * 1000u);
 }
 
 unsigned int SE_Thread::getCurrentThreadId() {
