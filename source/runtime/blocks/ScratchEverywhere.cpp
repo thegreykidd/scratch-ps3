@@ -13,6 +13,7 @@
 extern SDL_Joystick *controller;
 #elif defined(WINDOWING_SDL2) && defined(PLATFORM_HAS_CONTROLLER)
 #include <SDL.h>
+#include <SDL_gamecontroller.h>
 
 extern SDL_GameController *controller;
 #elif defined(WINDOWING_SDL3) && defined(PLATFORM_HAS_CONTROLLER)
