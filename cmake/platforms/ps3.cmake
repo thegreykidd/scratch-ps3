@@ -32,10 +32,6 @@ set(SE_PLATFORM_DEFINITIONS "__PS3__")
 set(SE_PLATFORM "ps3")
 
 macro(package_platform)
-    find_program(PS3_MAKE_FSELF make_fself HINTS "$ENV{PS3DEV}/bin" "$ENV{PS3DEV}/host/bin")
-    find_program(PS3_MAKE_SELF make_self_npdrm HINTS "$ENV{PS3DEV}/bin" "$ENV{PS3DEV}/host/bin")
-    find_program(PS3_MAKE_SELF_PLAIN make_self HINTS "$ENV{PS3DEV}/bin" "$ENV{PS3DEV}/host/bin")
-
     set(COPY_ASSETS_COMMAND)
     if(NOT SE_BUNDLE)
         set(COPY_ASSETS_COMMAND
@@ -44,26 +40,8 @@ macro(package_platform)
         )
     endif()
 
-    set(CONVERT_ELF_COMMAND
-        COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}" "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}-bundle/EBOOT.BIN"
-    )
-    if(PS3_MAKE_FSELF)
-        set(CONVERT_ELF_COMMAND
-            COMMAND "${PS3_MAKE_FSELF}" "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}" "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}-bundle/EBOOT.BIN"
-        )
-    elseif(PS3_MAKE_SELF)
-        set(CONVERT_ELF_COMMAND
-            COMMAND "${PS3_MAKE_SELF}" "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}" "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}-bundle/EBOOT.BIN"
-        )
-    elseif(PS3_MAKE_SELF_PLAIN)
-        set(CONVERT_ELF_COMMAND
-            COMMAND "${PS3_MAKE_SELF_PLAIN}" "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}" "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}-bundle/EBOOT.BIN"
-        )
-    endif()
-
     add_custom_command(TARGET scratch-everywhere POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}-bundle"
-        ${CONVERT_ELF_COMMAND}
         ${COPY_ASSETS_COMMAND}
         COMMAND ${CMAKE_COMMAND} -E tar "cfv" "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}.zip" --format=zip -- "${CMAKE_CURRENT_BINARY_DIR}/${SE_OUTPUT_NAME}-bundle"
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/scripts/package_ps3.sh"
