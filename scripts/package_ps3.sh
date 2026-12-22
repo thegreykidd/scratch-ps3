@@ -12,6 +12,11 @@ ROMFS="$2"
 OUT_ZIP="$3"
 OUT_PKG="$4"
 
+if [[ ! -f "${ELF}" ]]; then
+    echo "PS3 ELF not found: ${ELF}" >&2
+    exit 1
+fi
+
 if [[ -z "${PS3DEV:-}" ]]; then
     echo "PS3DEV is not set" >&2
     exit 1
