@@ -605,7 +605,7 @@ bool formatShortDecimal(double number, char *out, size_t &length) {
     static const double scale[5] = {1.0, 10.0, 100.0, 1000.0, 10000.0};
     static const uint64_t integerScale[5] = {1, 10, 100, 1000, 10000};
     for (int places = 1; places < 5; places++) {
-        const double scaled = std::nearbyint(magnitude * scale[places]);
+        const double scaled = static_cast<double>(std::lround(magnitude * scale[places]));
         if (scaled / scale[places] != magnitude) continue;
         const uint64_t digits = static_cast<uint64_t>(scaled);
         char *p = out;
